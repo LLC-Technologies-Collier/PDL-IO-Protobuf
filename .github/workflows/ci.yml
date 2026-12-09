@@ -50,3 +50,12 @@ jobs:
         with:
           target-build-status: true
           needs: ${{ toJSON(needs) }}
+
+  docker-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build documentation Dockerfile (Debian)
+        run: |
+          sed 's|COPY PDL/[^ ]*/ |COPY |' maint/verify-readme/Dockerfile.debian > /tmp/Dockerfile.ci
+          docker build -f /tmp/Dockerfile.ci -t doc-verify .

@@ -3,10 +3,11 @@ package PDL::IO::Protobuf;
 use 5.010;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Exporter 'import';
+use Carp         qw(croak);
+use Exporter     qw(import);
+use Scalar::Util qw(blessed);
 
-our $VERSION = '0.014';
+our $VERSION = '0.015';
 
 our @EXPORT = qw(
     rprotobuf
@@ -66,7 +67,7 @@ sub from_protobuf {
     _require_pdl();
 
     my $values;
-    if (ref($msg) && $msg->can($field)) {
+    if (blessed($msg) && $msg->can($field)) {
         $values = $msg->$field();
     } elsif (ref($msg) eq 'HASH' && exists $msg->{$field}) {
         $values = $msg->{$field};
@@ -89,6 +90,15 @@ sub from_protobuf {
         croak 'dims must be an arrayref' unless ref($dims) eq 'ARRAY';
         $pdl = $pdl->reshape(@$dims);
     }
+
+    $pdl->sethdr({
+        name   => $field,
+        format => 'protobuf',
+        meta   => {
+            (defined $opts{doc_string} ? (doc_string => $opts{doc_string}) : ()),
+            (defined $opts{proto_type} ? (proto_type => $opts{proto_type}) : ()),
+        },
+    });
 
     return $pdl;
 }
