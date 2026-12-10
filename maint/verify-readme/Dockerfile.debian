@@ -1,10 +1,6 @@
-FROM debian:trixie
+FROM protobuf-verify-debian
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates curl perl cpanminus make pdl \
-    pkg-config protobuf-compiler libpcre2-dev \
-    libtemplate-perl libpath-tiny-perl libmoo-perl libtype-tiny-perl \
-    liblog-any-perl libcapture-tiny-perl \
+RUN apt-get update && apt-get install -y perl cpanminus make pdl \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /src/PDL-IO-Protobuf
 COPY PDL/PDL-IO-Protobuf/ .
