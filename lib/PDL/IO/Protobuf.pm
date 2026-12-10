@@ -208,7 +208,7 @@ Version 0.01
 
 C<PDL::IO::Protobuf> bridges L<PDL> (Perl Data Language) ndarrays and
 L<Protobuf> messages backed by Google's C<upb> C/XS engine (or pure-Perl
-fallback). It provides idiomatic L<PDL::IO>-style functions (L</rprotobuf>,
+fallback). It provides L<PDL::IO>-style functions (L</rprotobuf>,
 L</wprotobuf>) as well as in-memory converters (L</from_protobuf>,
 L</to_protobuf>) for working with repeated numeric fields such as ML
 embeddings, sensor time series, and scientific tensors.
