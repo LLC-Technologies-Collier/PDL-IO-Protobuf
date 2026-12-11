@@ -180,7 +180,7 @@ PDL::IO::Protobuf - Read and write PDL ndarrays from Protocol Buffers
 
 =head1 VERSION
 
-Version 0.01
+Version 0.015
 
 =head1 SYNOPSIS
 
