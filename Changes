@@ -1,6 +1,6 @@
 Revision history for PDL-IO-Protobuf
 
-{{$NEXT}}
+0.016  2026-12-24
     - ci(windows): install Protobuf configure dep before cpanm --installdeps
     - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl
     - ci: guard build-status IRC notification to PDLPorters
