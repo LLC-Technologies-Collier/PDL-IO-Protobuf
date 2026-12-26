@@ -180,7 +180,7 @@ PDL::IO::Protobuf - Read and write PDL ndarrays from Protocol Buffers
 
 =head1 VERSION
 
-Version 0.015
+Version 0.016
 
 =head1 SYNOPSIS
 
@@ -215,48 +215,107 @@ embeddings, sensor time series, and scientific tensors.
 
 =head1 FUNCTIONS
 
-=head2 rprotobuf($source, $class, $field, %opts)
+=head2 rprotobuf
 
-    my $pdl = rprotobuf('data.pb', 'My::Message', 'values', proto_type => 'float');
+=for ref
 
-Reads binary Protocol Buffers wire bytes from a file path or open filehandle
-C<$source>, parses them with C<< $class->parse($bytes) >>, and converts
-C<$field> into a L<PDL> ndarray via L</from_protobuf>.
+Read one field of a binary Protocol Buffers file as an ndarray.
 
-=head2 wprotobuf($pdl, $dest, $class_or_msg, $field, %opts)
+=for usage
 
-    wprotobuf($pdl, 'data.pb', 'My::Message', 'values');
+    my $pdl = rprotobuf($file, 'My::Message', 'values',
+        proto_type => 'float');
+    my $pdl = rprotobuf($fh, 'My::Message', 'values', %options);
 
-Converts C<$pdl> into a L<Protobuf::Message> via L</to_protobuf>, serializes
-it with C<< $msg->serialize() >>, and writes the binary wire bytes to file
-path or filehandle C<$dest>. Returns the constructed message.
+Reads all bytes from a file name or open filehandle, parses them with
+C<< $class->parse($bytes) >>, and converts the field with L</from_protobuf>,
+which describes the options. Load the message class first, and set a
+filehandle to binary mode. Dies if the file cannot be opened.
 
-=head2 from_protobuf($msg, $field, %opts)
+=head2 wprotobuf
+
+=for ref
+
+Write an ndarray to a binary Protocol Buffers file as one field of a message.
+
+=for usage
+
+    my $msg = wprotobuf($pdl, $file, 'My::Message', 'values');
+    my $msg = wprotobuf($pdl, $fh, $message, 'values');
+
+Builds the message with L</to_protobuf>, which describes the options, and
+writes the bytes from C<< $msg->serialize >> to a file name or open filehandle.
+Returns the message. Dies if the file cannot be written.
+
+=head2 from_protobuf
+
+=for ref
+
+Convert a numeric field of a message to an ndarray.
+
+=for usage
 
     my $pdl = from_protobuf($msg, 'values',
         proto_type => 'float',   # or type => 'float'
-        dims       => [128, 64], # optional reshape dimensions
+        dims       => [128, 64],
     );
 
-Extracts repeated numeric field C<$field> from C<$msg> and returns a L<PDL>
-ndarray. Supports C<proto_type> (Protobuf scalar type name), C<type> (explicit
-PDL type name, default C<'double'>), and optional C<dims> arrayref to reshape
-the resulting ndarray.
+C<$msg> is a message object with an accessor for the field, or a hashref. The
+result is 1-D unless C<dims> is given. A single value gives an ndarray with one
+element. Options:
 
-=head2 to_protobuf($pdl, $class_or_msg, $field, %opts)
+=over 4
+
+=item * C<type>: PDL type name. Takes precedence over C<proto_type>.
+
+=item * C<proto_type>: Protocol Buffers type name, such as C<int32>; see
+L</TYPE MAPPING>.
+
+=item * C<dims>: arrayref of dimensions, first PDL dimension first. The size is
+not checked: C<reshape> cuts the data off or pads it with zeros.
+
+=item * C<doc_string>: text to keep in the header.
+
+=back
+
+Without C<type> or C<proto_type> the ndarray is C<double>; the type of the
+field in the message is not looked up. The header has the keys C<name> (the
+field), C<format> (C<protobuf>), and C<meta>, which holds C<doc_string> and
+C<proto_type> if given. Dies if the field does not exist or a type is not
+known.
+
+=head2 to_protobuf
+
+=for ref
+
+Store an ndarray in a field of a message.
+
+=for usage
 
     my $msg = to_protobuf($pdl, 'My::Message', 'values',
         extra_fields => { id => 'vec-1' },
     );
+    to_protobuf($pdl, $message, 'values');
 
-Flattens C<$pdl> and populates C<$field> on an existing message object or a
-newly constructed instance of C<$class_or_msg>.
+The values are stored as a flat list, first PDL dimension fastest. The
+dimensions are not stored. Given a class name, it calls
+C<< $class->new >> with the field and any C<extra_fields>. Given an object, it
+sets the field on that object and ignores C<extra_fields>. Returns the message.
+Dies if the object has no such field. A plain, unblessed hashref does not work
+here.
 
-=head2 pdl_type_for_proto_type($proto_type)
+=head2 pdl_type_for_proto_type
 
-Returns the corresponding PDL type name for a Protocol Buffers scalar type
-(e.g. C<float> =E<gt> C<float>, C<int32> =E<gt> C<long>,
-C<int64> =E<gt> C<longlong>, C<bool> =E<gt> C<byte>).
+=for ref
+
+Return the PDL type name for a Protocol Buffers scalar type name.
+
+=for usage
+
+    my $name = pdl_type_for_proto_type('int64');    # longlong
+
+Case does not matter. Returns C<undef> for a type that is not in
+L</TYPE MAPPING>, such as C<string>.
 
 =head1 TYPE MAPPING
 
